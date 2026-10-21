@@ -22,8 +22,9 @@ FROM python:3.13-slim AS production
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     ENVIRONMENT=production \
+    DATABASE_URL=sqlite+aiosqlite:////app/data/app.db \
     PATH="/app/.venv/bin:$PATH"
-RUN useradd -m -u 1000 appuser
+RUN useradd -m -u 1000 appuser && install -d -o appuser -g appuser /app/data
 WORKDIR /app
 COPY --from=build --chown=appuser:appuser /app/.venv /app/.venv
 COPY --from=build --chown=appuser:appuser /app/src /app/src
@@ -32,6 +33,6 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/live')"
 
-# HTTP layer: uvicorn factory, one worker per container (scale with replicas; the startup
-# schema creation must not race across workers). MCP layer (stdio): python -m app.mcp_server
+# HTTP layer: one worker per container; PostgreSQL schema startup is serialized.
+# MCP layer (stdio): python -m app.mcp_server
 CMD ["uvicorn", "--factory", "app.main:create_app", "--host", "0.0.0.0", "--port", "8000"]

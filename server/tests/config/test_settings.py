@@ -7,6 +7,13 @@ from app.config import load_settings
 from app.config.settings import DEFAULT_SECRET_KEY
 
 
+def test_explicit_environment_secret_is_loaded(monkeypatch: pytest.MonkeyPatch) -> None:
+    secret = "environment-secret-" + "x" * 32
+    monkeypatch.setenv("SECRET_KEY", secret)
+    settings = load_settings(environment="production", _env_file=None)
+    assert settings.secret_key == secret
+
+
 def test_development_accepts_default_secret() -> None:
     settings = load_settings(environment="development", _env_file=None)
     assert settings.secret_key == DEFAULT_SECRET_KEY
@@ -44,6 +51,13 @@ def test_cors_origins_accepts_json_list() -> None:
 def test_algorithm_is_constrained() -> None:
     with pytest.raises(ValidationError):
         load_settings(algorithm="none", _env_file=None)
+
+
+@pytest.mark.parametrize("field", ["access_token_expire_minutes", "refresh_token_expire_days"])
+@pytest.mark.parametrize("value", [0, -1])
+def test_nonpositive_token_lifetime_is_rejected(field: str, value: int) -> None:
+    with pytest.raises(ValidationError, match=field):
+        load_settings(_env_file=None, **{field: value})
 
 
 def test_refused_secret_is_not_echoed() -> None:

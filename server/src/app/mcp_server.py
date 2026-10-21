@@ -4,8 +4,13 @@ Run with `python -m app.mcp_server` (stdio transport). Tests call `build_server(
 with their own settings and session factory; there is no module-level server.
 """
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from anyio import CancelScope
 from mcp.server.mcpserver import MCPServer
 from mcp.types import CallToolResult, TextContent
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app import __version__
 from app.config import Settings, load_settings
@@ -29,11 +34,21 @@ def build_server(
 ) -> MCPServer:
     """Build the MCP server; every argument is an override for tests."""
     settings = settings or load_settings()
+    owned_engine: AsyncEngine | None = None
     if session_factory is None:
-        engine = build_engine(settings.database_url, echo=settings.database_echo)
-        session_factory = build_session_factory(engine)
+        owned_engine = build_engine(settings.database_url, echo=settings.database_echo)
+        session_factory = build_session_factory(owned_engine)
 
-    server = MCPServer(name=settings.app_name, version=__version__)
+    @asynccontextmanager
+    async def lifespan(_server: MCPServer) -> AsyncIterator[None]:
+        try:
+            yield None
+        finally:
+            if owned_engine is not None:
+                with CancelScope(shield=True):
+                    await owned_engine.dispose()
+
+    server = MCPServer(name=settings.app_name, version=__version__, lifespan=lifespan)
 
     health_service = HealthService(
         version=__version__, environment=settings.environment, session_factory=session_factory

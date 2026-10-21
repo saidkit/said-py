@@ -80,6 +80,17 @@ cd server && make docker-dev
 uv add alembic && uv run alembic init -t async migrations
 ```
 
+PostgreSQL replicas coordinate initial table creation using a transaction-scoped advisory lock (30-second wait limit). This is not schema migration: existing-table changes require a separate migration strategy. SQLite is for a single application instance; the container's default database is `/app/data/app.db`. Mount a writable volume at `/app/data` to persist it, or set `DATABASE_URL` to PostgreSQL. The container runs as UID 1000, so bind-mount permissions must allow that user to write.
+
+Run the real concurrent-startup regression with Docker available:
+
+```bash
+cd server
+uv run pytest tests/test_postgres_startup.py --postgres
+```
+
+It creates and removes its own disposable PostgreSQL container. The normal test run skips this Docker-dependent check; the MCP stdio subprocess regression runs by default.
+
 ## Commands
 
 From `server/`, run through `make` (the command facade over `uv run`):

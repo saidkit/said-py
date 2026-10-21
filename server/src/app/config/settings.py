@@ -45,8 +45,8 @@ class Settings(BaseSettings):
     algorithm: Literal["HS256", "HS384", "HS512"] = Field(
         default="HS256", description="JWT algorithm"
     )
-    access_token_expire_minutes: int = Field(default=30, description="Access token lifetime")
-    refresh_token_expire_days: int = Field(default=7, description="Refresh token lifetime")
+    access_token_expire_minutes: int = Field(default=30, gt=0, description="Access token lifetime")
+    refresh_token_expire_days: int = Field(default=7, gt=0, description="Refresh token lifetime")
 
     @field_validator("cors_origins", mode="before")
     @classmethod

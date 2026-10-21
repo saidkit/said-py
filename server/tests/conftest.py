@@ -3,6 +3,7 @@
 Everything is wired through `create_app(...)` overrides - no module globals are patched.
 """
 
+import os
 from collections.abc import AsyncIterator
 
 import pytest
@@ -13,6 +14,19 @@ from app.lib.database import SessionFactory, build_engine, build_session_factory
 from app.main import create_app
 
 TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """Opt into the isolated PostgreSQL integration test (requires Docker)."""
+    parser.addoption("--postgres", action="store_true", help="Run Docker-backed PostgreSQL tests")
+
+
+@pytest.fixture(autouse=True)
+def isolated_settings_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Remove ambient settings; environment-loading tests set their own inputs."""
+    for name in tuple(os.environ):
+        if name.lower() in Settings.model_fields:
+            monkeypatch.delenv(name)
 
 
 @pytest.fixture

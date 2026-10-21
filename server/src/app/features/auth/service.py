@@ -12,6 +12,7 @@ import bcrypt
 import jwt
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
+from starlette.concurrency import run_in_threadpool
 
 from app.lib.database import SessionFactory, session_scope
 from app.lib.errors import AppError
@@ -22,6 +23,8 @@ from .schema import UserCreate
 ACCESS = "access"
 REFRESH = "refresh"
 REQUIRED_CLAIMS = ["sub", "type", "iat", "exp"]
+# Public dummy hash, never an account credential; matches bcrypt's default work factor.
+DUMMY_PASSWORD_HASH = "$2b$12$.vZBSOrQC7NxhuCK7/fN/O4kRA8KMe9Hp/2mm5T54OHHIoPIkJtK."
 
 
 class AuthService:
@@ -41,8 +44,6 @@ class AuthService:
         self._algorithm = algorithm
         self._access_ttl = timedelta(minutes=access_token_expire_minutes)
         self._refresh_ttl = timedelta(days=refresh_token_expire_days)
-        # Verified against when the email is unknown, so a miss costs the same time as a hit.
-        self._dummy_hash = self.hash_password("dummy-password-for-constant-time")
 
     @property
     def access_token_expires_in(self) -> int:
@@ -113,7 +114,7 @@ class AuthService:
                 id=str(uuid.uuid4()),
                 email=data.email,
                 full_name=data.full_name,
-                hashed_password=self.hash_password(data.password),
+                hashed_password=await run_in_threadpool(self.hash_password, data.password),
             )
             session.add(user)
             try:
@@ -129,8 +130,9 @@ class AuthService:
         """Return the active user for valid credentials; 401 otherwise, 403 when inactive."""
         async with self._sessions() as session:
             user = await session.scalar(select(User).where(User.email == email))
-        hashed = user.hashed_password if user is not None else self._dummy_hash
-        if not self.verify_password(password, hashed) or user is None:
+        hashed = user.hashed_password if user is not None else DUMMY_PASSWORD_HASH
+        valid = await run_in_threadpool(self.verify_password, password, hashed)
+        if not valid or user is None:
             raise AppError.unauthorized("Invalid email or password", code="INVALID_CREDENTIALS")
         if not user.is_active:
             raise AppError.forbidden("User account is inactive", code="USER_INACTIVE")

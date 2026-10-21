@@ -94,6 +94,8 @@ def create_app(settings: Settings | None = None, session_factory: SessionFactory
     return app
 ```
 
+The HTTP lifespan creates the schema and disposes an engine built by the factory in a `finally` block, including startup failures. A caller-supplied session factory remains caller-owned. Enter the lifespan explicitly in lifecycle tests; `ASGITransport` alone does not run it. CORS wraps the complete middleware stack, including the server-error handler, so allowed browser origins can read 500 envelopes.
+
 ### Configuration
 
 ```python
@@ -106,7 +108,9 @@ class Settings(BaseSettings):
     secret_key: str = "change-me"
 ```
 
-`load_settings()` is called once, in the composition root. Features receive what they need through their constructor, never by importing a module-level `settings`.
+`load_settings()` is called once, in the composition root. Features receive what they need through their constructor, never by importing a module-level `settings`. Access-token minutes and refresh-token days must be positive; invalid lifetimes fail at settings validation, not after login. The abbreviated example above omits production secret validation; use the real `config/settings.py`, which rejects weak secrets outside development/test and hides input values in validation errors.
+
+Configuration tests isolate process-environment settings as well as disabling implicit dotenv loading. Tests of environment or dotenv behavior supply their own inputs explicitly; `_env_file=None` alone does not isolate the process environment.
 
 ### Testing
 
@@ -129,7 +133,9 @@ async def test_list_users(client: AsyncClient) -> None:
 - **Engine + sessions**: `app/lib/database.py` (`build_engine`, `build_session_factory`)
 - **Dev / test**: SQLite through aiosqlite (`sqlite+aiosqlite:///./app.db`, in-memory for tests)
 - **Prod**: PostgreSQL through asyncpg (`DATABASE_URL`)
-- **Schema**: `Base.metadata.create_all` at startup in the starter; add Alembic when migrations are needed
+- **Schema**: `create_schema(engine)` at HTTP startup; PostgreSQL initializers take the same transaction-scoped advisory lock before existence checks and DDL, with a 30-second lock timeout. This coordinates replicas using this helper, not external DDL tools. It creates missing tables only; existing-table changes require a migration strategy.
+- **Timestamps**: use `UTCDateTime` for aware UTC values across SQLite and PostgreSQL. Naive writes are rejected; SQLite's timezone-less stored values are interpreted as UTC on load, and offset-aware inputs are normalized before storage.
+- **Container storage**: the image defaults to `/app/data/app.db`, owned by the non-root runtime user. Persist `/app/data` with a writable volume when using SQLite; shared multi-replica deployments use PostgreSQL.
 
 ---
 
@@ -185,6 +191,8 @@ def build_server(
     return server
 ```
 
+The real factory registers an SDK lifespan that disposes only its owned engine on exit, including exceptional exits. A directly invoked tool does not enter that lifespan. The locked SDK's stdio transport diverts stray stdout to stderr while serving; the subprocess regression runs with SQL echo enabled and requires stdout to contain only JSON-RPC. Keep logging off the wire when replacing the transport or upgrading the SDK.
+
 ### MCP Testing
 Test the tools directly - no transport:
 
@@ -227,6 +235,12 @@ Use `AppError` for all business errors; the HTTP layer renders it as `{"error": 
 raise AppError.not_found(f"Order {order_id} not found")
 raise AppError.conflict("Duplicate email", code="EMAIL_TAKEN")
 ```
+
+Authentication failures with status 401 include `WWW-Authenticate: Bearer` alongside the error envelope.
+
+### Blocking work in async services
+
+Use `await run_in_threadpool(...)` for bcrypt hashing and verification, including unknown-user password checks. Starlette delegates to AnyIO's bounded worker pool (40 shared worker tokens by default); synchronous helpers must never be called directly on a request's event loop. This bounds concurrent execution, not incoming request volume; production deployments still need admission control appropriate to their load.
 
 ### Schema Pattern
 

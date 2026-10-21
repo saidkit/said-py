@@ -9,8 +9,11 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
+from anyio import CancelScope
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.ext.asyncio import AsyncEngine
+from starlette.types import ASGIApp
 
 from app import __version__
 from app.config import Settings, load_settings
@@ -25,6 +28,21 @@ from app.middleware.error_handler import install_error_handlers
 from app.middleware.request_logger import RequestLoggerMiddleware
 
 
+class _CorsApplication(FastAPI):
+    """Apply CORS outside server-error handling, retaining FastAPI's factory API."""
+
+    cors_origins: list[str]
+
+    def build_middleware_stack(self) -> ASGIApp:
+        return CORSMiddleware(
+            super().build_middleware_stack(),
+            allow_origins=self.cors_origins,
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
+
+
 def create_app(
     settings: Settings | None = None,
     session_factory: SessionFactory | None = None,
@@ -33,18 +51,26 @@ def create_app(
     """Build the application; every argument is an override for tests."""
     settings = settings or load_settings()
     logger = logger or build_logger("app", settings.log_level)
+    owned_engine: AsyncEngine | None = None
     if session_factory is None:
-        engine = build_engine(settings.database_url, echo=settings.database_echo)
-        session_factory = build_session_factory(engine)
+        owned_engine = build_engine(settings.database_url, echo=settings.database_echo)
+        session_factory = build_session_factory(owned_engine)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-        await create_schema(session_factory.kw["bind"])
-        logger.info("%s v%s starting (%s)", settings.app_name, __version__, settings.environment)
-        yield
-        logger.info("%s shutting down", settings.app_name)
+        try:
+            await create_schema(session_factory.kw["bind"])
+            logger.info(
+                "%s v%s starting (%s)", settings.app_name, __version__, settings.environment
+            )
+            yield
+        finally:
+            if owned_engine is not None:
+                with CancelScope(shield=True):
+                    await owned_engine.dispose()
+            logger.info("%s shutting down", settings.app_name)
 
-    app = FastAPI(
+    app = _CorsApplication(
         title=settings.app_name,
         version=__version__,
         docs_url="/docs" if settings.docs_enabled else None,
@@ -53,14 +79,8 @@ def create_app(
         lifespan=lifespan,
     )
 
+    app.cors_origins = list(settings.cors_origins)
     app.add_middleware(RequestLoggerMiddleware, logger=logger)
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=settings.cors_origins,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
     install_error_handlers(app, logger)
 
     health = HealthService(

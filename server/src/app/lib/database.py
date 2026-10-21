@@ -7,7 +7,7 @@ their constructor. No module-level engine.
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from sqlalchemy import MetaData
+from sqlalchemy import MetaData, text
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -24,6 +24,9 @@ NAMING_CONVENTION = {
     "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
     "pk": "pk_%(table_name)s",
 }
+
+SCHEMA_LOCK_ID = 0x736169647079
+SCHEMA_LOCK_TIMEOUT = "30s"
 
 SessionFactory = async_sessionmaker[AsyncSession]
 
@@ -49,8 +52,14 @@ def build_session_factory(engine: AsyncEngine) -> SessionFactory:
 
 
 async def create_schema(engine: AsyncEngine) -> None:
-    """Create all tables known to `Base` (the starter's stand-in for migrations)."""
+    """Create tables; serialize PostgreSQL replicas in the same transaction."""
     async with engine.begin() as conn:
+        if engine.dialect.name == "postgresql":
+            await conn.execute(
+                text("SELECT set_config('lock_timeout', :timeout, true)"),
+                {"timeout": SCHEMA_LOCK_TIMEOUT},
+            )
+            await conn.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": SCHEMA_LOCK_ID})
         await conn.run_sync(Base.metadata.create_all)
 
 

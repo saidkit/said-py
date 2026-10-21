@@ -17,7 +17,9 @@ def install_error_handlers(app: FastAPI, logger: logging.Logger) -> None:
     async def _app_error(_request: Request, exc: AppError) -> JSONResponse:
         logger.warning("%s %s", exc.code, exc.message)
         return JSONResponse(
-            status_code=exc.status_code, content={"error": exc.message, "code": exc.code}
+            status_code=exc.status_code,
+            content={"error": exc.message, "code": exc.code},
+            headers={"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None,
         )
 
     @app.exception_handler(RequestValidationError)
