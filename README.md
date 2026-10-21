@@ -1,0 +1,109 @@
+# said-py - Structured AI Delivery for Python
+
+AI-native **Python** starter: FastAPI, Pydantic v2, SQLAlchemy 2 (async), the official `mcp` SDK.
+Self-contained - its own conventions, ADRs, scaffold, and AI development guide (`CLAUDE.md`).
+
+Requires: the `said` plugin >= 0.22.1 (the engine release this kit was authored and validated against).
+
+## Quickstart
+
+```bash
+git clone <your-fork> said-py
+cd said-py/server
+make setup        # uv venv from the lockfile + .env from .env.example
+make pre-commit   # format, lint, mypy --strict, pytest
+make dev          # HTTP server: http://localhost:8000/docs
+make mcp          # MCP server over stdio
+```
+
+Python 3.12 or newer and [uv](https://docs.astral.sh/uv/) are the only prerequisites.
+
+## What's included
+
+### Documentation (`docs/`)
+- **`CLAUDE.md`** - AI development guide and the `## Lane` block (entry point for Claude Code)
+- **`conventions.md`** - code patterns, import rules, the composition-root discipline
+- **`idea.md` / `vision.md`** - project context templates
+- **`adr/ADR-PY-SXX`** - System ADRs (repository structure, Python project setup, feature structure, pure service modules, dependency injection)
+- **`ux/feature-ux-rules.md`** - the surface-contract registry: `api` and `mcp` sections, each with its recipe-form Checker
+- **`qa/feature-qa-checklist.md`** - the `R-GATE-*` rows `/said:review-qa` runs at task close
+- **Feature templates** - spec and task-log templates under `docs/features/`
+
+### Server app (`server/`)
+- **Core**: FastAPI + Pydantic v2 + pydantic-settings, ruff, mypy `--strict`, pytest (asyncio, coverage floor)
+- **Both layers**: HTTP (`main.py`, `create_app()`) + MCP (`mcp_server.py`, `build_server()`) composition roots over one service per feature
+- **Example features**: `health/` (dual layer: router + `health_check` tool) and `auth/` (register, login, refresh, me, logout; JWT + bcrypt)
+- **Infrastructure**: `lib/errors.py` (`AppError`), `lib/mcp.py` (`ok()` / `err()` envelope), `lib/database.py` (async engine + session factory), `config/settings.py`, `middleware/` (error envelope, request log, bearer auth)
+- **Storage**: SQLAlchemy 2 typed models; SQLite (`aiosqlite`) by default, PostgreSQL (`asyncpg`) through `DATABASE_URL`
+- **Deployment**: `Dockerfile` (uv multi-stage, non-root) + `docker-compose.yml` (api + PostgreSQL)
+
+## Composable layers
+
+Start with Core, add layers as needed:
+
+| Layer             | Add when                   | Key files                                   |
+|-------------------|----------------------------|---------------------------------------------|
+| **HTTP**          | Building an HTTP API       | `main.py`, `<feature>/api.py`               |
+| **MCP**           | Building Claude Code tools | `mcp_server.py`, `<feature>/tools.py`       |
+| **Storage: DB**   | Need a database            | `lib/database.py`, `<feature>/models.py`    |
+| **External API**  | Wrapping a 3rd-party API   | Pure service module (ADR-PY-S04)            |
+| **Deployment**    | Containerizing             | `Dockerfile`, `docker-compose.yml`          |
+
+## Adding a feature
+
+```
+server/src/app/features/<name>/
+  schema.py     # Pydantic request / response / tool-input models
+  models.py     # SQLAlchemy models (only if the feature owns tables)
+  service.py    # the one source of behaviour, dependencies via the constructor
+  api.py        # create_<name>_router(service, ...) -> APIRouter, mounted at /api/v1/<name>
+  tools.py      # create_<name>_tools(service) -> frozen dataclass of async callables returning McpToolResult
+server/tests/features/<name>/
+  test_api.py   # endpoint tests through the in-process ASGI client
+  test_tools.py # tool tests asserting the ok() / err() envelope
+```
+
+Wire the router in `create_app()` and the tools in `build_server()`; nothing imports a module-level
+singleton (`ADR-PY-S05`).
+
+## Switching to PostgreSQL
+
+```bash
+# 1. Point DATABASE_URL at Postgres in server/.env
+DATABASE_URL=postgresql+asyncpg://postgres:password@localhost:5432/appdb
+
+# 2. Or run the composed stack (production settings: a real SECRET_KEY is required)
+export SECRET_KEY=$(openssl rand -hex 32)
+cd server && make docker-dev
+
+# 3. Add Alembic when the schema outgrows create_all()
+uv add alembic && uv run alembic init -t async migrations
+```
+
+## Commands
+
+From `server/`, run through `make` (the command facade over `uv run`):
+
+```bash
+cd server
+make dev          # HTTP dev server with reload
+make mcp          # MCP server (stdio)
+make test         # R-GATE-TEST
+make lint         # R-GATE-LINT
+make format       # rewrite; format-check verifies - R-GATE-FORMAT
+make typecheck    # R-GATE-TYPECHECK (mypy --strict)
+make pre-commit   # all gates
+make openapi      # write openapi.json
+```
+
+## After cloning
+
+1. Update `server/pyproject.toml` name, `APP_NAME` in `server/.env.example`, `docs/idea.md`, and `docs/vision.md`.
+2. Set a real `SECRET_KEY` (`openssl rand -hex 32`); every environment except development and test refuses the placeholder.
+3. Keep or delete the example features (`server/src/app/features/health/`, `auth/`); `health/` is the dual-layer reference.
+4. Create your first feature spec: `docs/features/<FEAT>-01.md` from `docs/features/template.md`.
+5. Read `CLAUDE.md`, then `docs/adr/README.md` for the decision landscape.
+
+## License
+
+MIT - see LICENSE
