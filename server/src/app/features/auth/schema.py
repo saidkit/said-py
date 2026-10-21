@@ -24,8 +24,15 @@ def _bounded_password(value: str) -> str:
 class UserCreate(BaseModel):
     """Registration input."""
 
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
     email: EmailStr
-    password: str = Field(min_length=MIN_PASSWORD_LENGTH)
+    password: str = Field(
+        min_length=MIN_PASSWORD_LENGTH,
+        repr=False,
+        exclude=True,
+        json_schema_extra={"writeOnly": True},
+    )
     full_name: str | None = Field(default=None, max_length=MAX_NAME_LENGTH)
 
     @field_validator("email")
@@ -49,8 +56,15 @@ class UserCreate(BaseModel):
 class UserLogin(BaseModel):
     """Login input."""
 
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
     email: EmailStr
-    password: str = Field(max_length=MAX_PASSWORD_BYTES)
+    password: str = Field(
+        max_length=MAX_PASSWORD_BYTES,
+        repr=False,
+        exclude=True,
+        json_schema_extra={"writeOnly": True},
+    )
 
     @field_validator("email")
     @classmethod
@@ -79,8 +93,8 @@ class UserOut(BaseModel):
 class Token(BaseModel):
     """Token pair returned by login and refresh."""
 
-    access_token: str
-    refresh_token: str
+    access_token: str = Field(repr=False)
+    refresh_token: str = Field(repr=False)
     token_type: str = "bearer"
     expires_in: int
 
@@ -88,4 +102,6 @@ class Token(BaseModel):
 class RefreshRequest(BaseModel):
     """Refresh input."""
 
-    refresh_token: str
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+    refresh_token: str = Field(repr=False, exclude=True, json_schema_extra={"writeOnly": True})

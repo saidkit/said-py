@@ -16,7 +16,7 @@ make dev          # HTTP server: http://localhost:8000/docs
 make mcp          # MCP server over stdio
 ```
 
-Python 3.12 or newer and [uv](https://docs.astral.sh/uv/) are the only prerequisites.
+Python 3.12 is the compatibility floor; `.python-version` and Docker select 3.13. [uv](https://docs.astral.sh/uv/) installs the development dependency group from the checked-in lock. Setup and quality commands reject stale metadata; after an intentional metadata/dependency change, run `uv lock` and review its diff. `--frozen` is not a freshness check.
 
 ## What's included
 
@@ -32,7 +32,7 @@ Python 3.12 or newer and [uv](https://docs.astral.sh/uv/) are the only prerequis
 ### Server app (`server/`)
 - **Core**: FastAPI + Pydantic v2 + pydantic-settings, ruff, mypy `--strict`, pytest (asyncio, coverage floor)
 - **Both layers**: HTTP (`main.py`, `create_app()`) + MCP (`mcp_server.py`, `build_server()`) composition roots over one service per feature
-- **Example features**: `health/` (dual layer: router + `health_check` tool) and `auth/` (register, login, refresh, me, logout; JWT + bcrypt)
+- **Example features**: `health/` (dual layer: router + `health_check` tool) and `auth/` (register, login, refresh, me, logout; JWT + Argon2id, legacy bcrypt login upgrades)
 - **Infrastructure**: `lib/errors.py` (`AppError`), `lib/mcp.py` (`ok()` / `err()` envelope), `lib/database.py` (async engine + session factory), `config/settings.py`, `middleware/` (error envelope, request log, bearer auth)
 - **Storage**: SQLAlchemy 2 typed models; SQLite (`aiosqlite`) by default, PostgreSQL (`asyncpg`) through `DATABASE_URL`
 - **Deployment**: `Dockerfile` (uv multi-stage, non-root) + `docker-compose.yml` (api + PostgreSQL)
@@ -86,7 +86,7 @@ Run the real concurrent-startup regression with Docker available:
 
 ```bash
 cd server
-uv run pytest tests/test_postgres_startup.py --postgres
+uv run --locked pytest --postgres
 ```
 
 It creates and removes its own disposable PostgreSQL container. The normal test run skips this Docker-dependent check; the MCP stdio subprocess regression runs by default.

@@ -41,9 +41,13 @@ def build_engine(url: str, *, echo: bool = False) -> AsyncEngine:
     """Create the async engine; an in-memory SQLite URL shares one connection."""
     if url.endswith(":memory:"):
         return create_async_engine(
-            url, echo=echo, poolclass=StaticPool, connect_args={"check_same_thread": False}
+            url,
+            echo=echo,
+            hide_parameters=True,
+            poolclass=StaticPool,
+            connect_args={"check_same_thread": False},
         )
-    return create_async_engine(url, echo=echo, pool_pre_ping=True)
+    return create_async_engine(url, echo=echo, hide_parameters=True, pool_pre_ping=True)
 
 
 def build_session_factory(engine: AsyncEngine) -> SessionFactory:

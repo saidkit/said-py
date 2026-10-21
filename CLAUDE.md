@@ -192,7 +192,7 @@ Before marking complete (definitions and `verify:` commands in `docs/qa/feature-
 - [ ] `make test` pass - R-GATE-TEST
 - [ ] `make typecheck` clean - R-GATE-TYPECHECK
 - [ ] `make lint` clean - R-GATE-LINT
-- [ ] `make format` clean - R-GATE-FORMAT
+- [ ] `make format-check` clean - R-GATE-FORMAT
 - [ ] Feature / task log updated
 - [ ] No merge conflicts
 

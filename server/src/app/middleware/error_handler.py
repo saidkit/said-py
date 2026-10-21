@@ -1,13 +1,33 @@
 """Global error handlers - every error leaves as `{"error": ..., "code": ...}`."""
 
 import logging
+import traceback
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.lib.errors import AppError
+
+
+def sanitize_server_exceptions(app: ASGIApp) -> ASGIApp:
+    """Prevent the ASGI server from logging raw HTTP exception values after a 500."""
+
+    async def wrapped(scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await app(scope, receive, send)
+            return
+        try:
+            await app(scope, receive, send)
+        except Exception:  # noqa: BLE001 - sanitize the last-resort HTTP boundary
+            raise RuntimeError(
+                "Unhandled HTTP application error; see sanitized application log"
+            ) from None
+
+    return wrapped
 
 
 def install_error_handlers(app: FastAPI, logger: logging.Logger) -> None:
@@ -48,7 +68,12 @@ def install_error_handlers(app: FastAPI, logger: logging.Logger) -> None:
 
     @app.exception_handler(Exception)
     async def _unhandled(_request: Request, exc: Exception) -> JSONResponse:
-        logger.exception("Unhandled error", exc_info=exc)
+        # frame names and lines only; the exception value may carry credentials
+        frames = " <- ".join(
+            f"{Path(frame.filename).name}:{frame.lineno} {frame.name}"
+            for frame in reversed(traceback.extract_tb(exc.__traceback__)[-5:])
+        )
+        logger.error("Unhandled error (%s) at %s", type(exc).__name__, frames)
         return JSONResponse(
             status_code=500, content={"error": "Internal server error", "code": "INTERNAL_ERROR"}
         )

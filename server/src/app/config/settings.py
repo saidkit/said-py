@@ -39,9 +39,13 @@ class Settings(BaseSettings):
     database_url: str = Field(
         default="sqlite+aiosqlite:///./app.db",
         description="SQLAlchemy async database URL",
+        repr=False,
+        exclude=True,
     )
     database_echo: bool = Field(default=False, description="Echo SQL statements")
-    secret_key: str = Field(default=DEFAULT_SECRET_KEY, description="JWT signing key")
+    secret_key: str = Field(
+        default=DEFAULT_SECRET_KEY, description="JWT signing key", repr=False, exclude=True
+    )
     algorithm: Literal["HS256", "HS384", "HS512"] = Field(
         default="HS256", description="JWT algorithm"
     )

@@ -1,11 +1,10 @@
-"""Password work runs off-loop and respects the shared worker capacity."""
+"""Password work runs off-loop and respects the injected worker capacity."""
 
 import asyncio
 import threading
-import time
 
 import pytest
-from anyio.to_thread import current_default_thread_limiter
+from anyio import CapacityLimiter
 
 from app.features.auth.schema import UserCreate
 from app.features.auth.service import AuthService
@@ -37,33 +36,35 @@ async def test_password_operations_run_off_loop(session_factory: SessionFactory)
     assert all(thread != threading.get_ident() for _, thread in calls)
 
 
-async def test_password_workers_are_bounded(session_factory: SessionFactory) -> None:
+async def test_password_workers_are_bounded_by_the_injected_limiter(
+    session_factory: SessionFactory,
+) -> None:
+    """Six logins, a limiter of two: exactly two verifications run at a time.
+
+    The barrier only opens when two verifications are inside it, so a limiter of one would
+    time out (BrokenBarrierError) and a wider limiter would raise the recorded peak.
+    """
     active = 0
     peak = 0
     lock = threading.Lock()
+    pair = threading.Barrier(2)
 
-    class SlowAuth(AuthService):
+    class PairedAuth(AuthService):
         @staticmethod
         def verify_password(password: str, hashed: str) -> bool:
             nonlocal active, peak
             with lock:
                 active += 1
                 peak = max(peak, active)
-            time.sleep(0.05)
+            pair.wait(5)
             with lock:
                 active -= 1
             return False
 
-    service = SlowAuth(session_factory, secret_key="x" * 32)
-    limiter = current_default_thread_limiter()
-    original = limiter.total_tokens
-    limiter.total_tokens = 2
-    try:
-        outcomes = await asyncio.gather(
-            *(service.authenticate(f"missing{i}@example.com", "password") for i in range(6)),
-            return_exceptions=True,
-        )
-        assert all(isinstance(result, AppError) for result in outcomes)
-        assert peak == 2
-    finally:
-        limiter.total_tokens = original
+    service = PairedAuth(session_factory, secret_key="x" * 32, password_limiter=CapacityLimiter(2))
+    outcomes = await asyncio.gather(
+        *(service.authenticate(f"missing{i}@example.com", "password") for i in range(6)),
+        return_exceptions=True,
+    )
+    assert all(isinstance(result, AppError) for result in outcomes)
+    assert peak == 2

@@ -68,12 +68,12 @@ Choose the runtime, package manager, tooling and per-layer dependencies for a Py
 
 ## Project Configuration
 
-Everything lives in `server/pyproject.toml`: project metadata, dependencies, the `dev` extra (`[project.optional-dependencies]`), ruff, mypy, pytest and coverage configuration. `server/.python-version` pins the interpreter uv provisions. `server/uv.lock` is committed.
+Everything lives in `server/pyproject.toml`: project metadata, runtime dependencies, the `dev` group (`[dependency-groups]`), Ruff, mypy, pytest and coverage configuration. Python 3.12 is the support floor; `server/.python-version` and Docker select 3.13. The starter ships no CI; verify both interpreters by running the quality chain on each before a release (`uv run --locked --python 3.12 ...` and the pinned 3.13). `server/uv.lock` is committed. Setup and execution use `--locked` to reject stale metadata without rewriting the lock; `--frozen` skips that freshness check. Dependency changes deliberately regenerate the lock with `uv lock`. Docker excludes the development group with `--no-dev`.
 
 ### Commands (`server/Makefile`)
 
 ```bash
-make setup        # uv sync --all-extras (creates .venv, installs from the lockfile)
+make setup        # uv sync --locked --group dev (refuses a stale lockfile)
 make dev          # uv run uvicorn --factory app.main:create_app --reload
 make mcp          # uv run python -m app.mcp_server
 make test         # uv run pytest

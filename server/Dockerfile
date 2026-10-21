@@ -10,12 +10,12 @@ WORKDIR /app
 # Dependencies from the lockfile only (cached layer)
 FROM base AS deps
 COPY pyproject.toml uv.lock README.md ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN uv sync --locked --no-dev --no-install-project
 
 # Application
 FROM deps AS build
 COPY src/ ./src/
-RUN uv sync --frozen --no-dev
+RUN uv sync --locked --no-dev
 
 # Runtime
 FROM python:3.13-slim AS production
@@ -35,4 +35,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
 
 # HTTP layer: one worker per container; PostgreSQL schema startup is serialized.
 # MCP layer (stdio): python -m app.mcp_server
-CMD ["uvicorn", "--factory", "app.main:create_app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "--factory", "app.main:create_app", "--no-access-log", "--host", "0.0.0.0", "--port", "8000"]

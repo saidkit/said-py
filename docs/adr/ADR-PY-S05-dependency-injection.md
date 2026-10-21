@@ -25,25 +25,7 @@ def create_reports_router(service: ReportsService, deps: ReportDeps) -> APIRoute
 
 ## 2. Wire in the Composition Root
 
-`create_app()` is the ONLY function that imports from multiple feature services:
-
-```python
-# main.py
-def create_app(
-    settings: Settings | None = None,
-    session_factory: SessionFactory | None = None,
-) -> FastAPI:
-    settings = settings or load_settings()
-    session_factory = session_factory or build_session_factory(settings)
-
-    health = HealthService(version=__version__, environment=settings.environment)
-    auth = AuthService(session_factory, secret_key=settings.secret_key, ...)
-
-    app = FastAPI(...)
-    app.include_router(create_health_router(health), prefix="/api/v1/health")
-    app.include_router(create_auth_router(auth), prefix="/api/v1/auth")
-    return app
-```
+Only composition roots import multiple feature services. The complete executable HTTP root is `server/src/app/main.py`; its ownership-aware lifespan and `server/tests/test_lifecycle.py` are the reference. It loads settings, builds an engine/session factory when none was injected, constructs services and mounts their routers. The factory retains ownership of what it builds, disposes it on lifespan exit including failures, and leaves injected resources caller-owned. Password work receives a bounded limiter from this root; no mutable limiter is imported from a feature-global singleton.
 
 The module exposes no module-level `app`: uvicorn builds it through the factory (`uvicorn --factory app.main:create_app`, what `make dev` and the Dockerfile run), so nothing imports a half-built app at import time.
 
@@ -57,7 +39,7 @@ Build the app with test dependencies through the same function. No patching of m
 @pytest.fixture
 async def client(test_session_factory: SessionFactory) -> AsyncIterator[AsyncClient]:
     app = create_app(settings=test_settings(), session_factory=test_session_factory)
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+    async with app.router.lifespan_context(app), AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
 ```
 

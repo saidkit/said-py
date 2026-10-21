@@ -9,7 +9,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
-from anyio import CancelScope
+from anyio import CancelScope, CapacityLimiter
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncEngine
@@ -18,13 +18,13 @@ from starlette.types import ASGIApp
 from app import __version__
 from app.config import Settings, load_settings
 from app.features.auth.api import create_auth_router
-from app.features.auth.service import AuthService
+from app.features.auth.service import PASSWORD_WORKERS, AuthService
 from app.features.health.api import create_health_router
 from app.features.health.service import HealthService
 from app.lib.database import SessionFactory, build_engine, build_session_factory, create_schema
 from app.lib.logger import build_logger
 from app.middleware.auth import bearer_auth
-from app.middleware.error_handler import install_error_handlers
+from app.middleware.error_handler import install_error_handlers, sanitize_server_exceptions
 from app.middleware.request_logger import RequestLoggerMiddleware
 
 
@@ -35,7 +35,7 @@ class _CorsApplication(FastAPI):
 
     def build_middleware_stack(self) -> ASGIApp:
         return CORSMiddleware(
-            super().build_middleware_stack(),
+            sanitize_server_exceptions(super().build_middleware_stack()),
             allow_origins=self.cors_origins,
             allow_credentials=True,
             allow_methods=["*"],
@@ -92,6 +92,7 @@ def create_app(
         algorithm=settings.algorithm,
         access_token_expire_minutes=settings.access_token_expire_minutes,
         refresh_token_expire_days=settings.refresh_token_expire_days,
+        password_limiter=CapacityLimiter(PASSWORD_WORKERS),
     )
     current_user = bearer_auth(auth.decode_access_token)
 

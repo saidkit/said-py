@@ -20,7 +20,7 @@ ordering is implementer judgment.
 
 - **R-API-01** - Input validation: every endpoint declares its request data (body, query, path) as a Pydantic
   model or typed parameter that FastAPI validates at the boundary; the models live in `<feature>/schema.py`. No
-  unvalidated request data reaches a service; a validation failure renders the 422 `VALIDATION_ERROR` envelope.
+  unvalidated request data reaches a service; a validation failure renders the 422 `VALIDATION_ERROR` envelope. Write-body models reject unknown fields and advertise additionalProperties=false; settings and response models choose their tolerance separately.
   - applies-to: every endpoint
 - **R-API-02** - Response serialization: a handler returns a resource only through an explicit `response_model`
   (a Pydantic model, `from_attributes` for ORM rows) that maps it to the wire shape - never a raw SQLAlchemy
@@ -94,7 +94,7 @@ ordering is implementer judgment.
   - applies-to: every tool
 - **R-MCP-03** - Result envelope: a tool returns the `McpToolResult` envelope (`content: [{type: "text", text:
   <json>}]`, `is_error`) via the shared `ok()` / `err()` helpers (`lib/mcp.py`); the composition root
-  translates it into the SDK's `CallToolResult`.
+  translates it into the SDK's `CallToolResult`. Successful object payloads include equivalent structured content and a meaningful typed outputSchema; domain errors omit structured content and retain the text error envelope.
   - applies-to: every tool
 - **R-MCP-04** - Errors returned, never raised: a domain error is returned as a result with `is_error: true`
   (via `err()`), **not** raised - the inverse of the HTTP path, which raises `AppError` at a status. The single

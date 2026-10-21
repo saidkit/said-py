@@ -24,6 +24,7 @@ class McpToolResult(BaseModel):
     """The envelope every tool returns."""
 
     content: list[TextContent] = Field(default_factory=list)
+    structured_content: dict[str, Any] | None = None
     is_error: bool = False
 
     def payload(self) -> Any:
@@ -31,9 +32,10 @@ class McpToolResult(BaseModel):
         return json.loads(self.content[0].text) if self.content else None
 
 
-def ok(data: Any) -> McpToolResult:
-    """Wrap a successful result."""
-    return McpToolResult(content=[TextContent(text=json.dumps(data, default=str))])
+def ok(data: dict[str, Any]) -> McpToolResult:
+    """Wrap a JSON object in structured output and equivalent compatibility text."""
+    text = json.dumps(data, allow_nan=False)
+    return McpToolResult(content=[TextContent(text=text)], structured_content=json.loads(text))
 
 
 def err(error: AppError) -> McpToolResult:

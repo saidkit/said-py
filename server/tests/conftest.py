@@ -56,7 +56,10 @@ async def client(settings: Settings, session_factory: SessionFactory) -> AsyncIt
     """In-process ASGI client over an app built with the test dependencies."""
     app = create_app(settings=settings, session_factory=session_factory)
     transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as c:
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=transport, base_url="http://test") as c,
+    ):
         yield c
 
 
