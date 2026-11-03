@@ -11,6 +11,7 @@ All ADRs here are **STARTER ADRs** (`ADR-PY-S0x`) - cross-cutting decisions **po
 | ADR-PY-S01-repository-structure    | Understand project layout                     |
 | ADR-PY-S02-python-project-setup    | Understand stack and tooling choices          |
 | ADR-PY-S03-feature-structure       | Create a new feature module                   |
+| ADR-PY-S04-versions-and-upgrades  | Stamp or read the starter's release; walk its upgrade playbooks |
 | ADR-PY-S05-dependency-injection    | Wire cross-feature deps, test with fakes      |
 | ADR-PY-S06-pure-service-modules    | Wrap an external API (storage, payments, ...) |
 
@@ -21,6 +22,7 @@ All ADRs here are **STARTER ADRs** (`ADR-PY-S0x`) - cross-cutting decisions **po
 | ADR-PY-S01 | Repository structure         |
 | ADR-PY-S02 | Python project setup         |
 | ADR-PY-S03 | Feature structure            |
+| ADR-PY-S04 | Versions and upgrades        |
 | ADR-PY-S05 | Dependency injection         |
 | ADR-PY-S06 | Pure service modules         |
 
