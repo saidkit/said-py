@@ -1,4 +1,4 @@
-# ADR-PY-S04: Pure Service Modules for External APIs
+# ADR-PY-S06: Pure Service Modules for External APIs
 
 **Date:** 2026-10-20
 **Status:** Accepted
