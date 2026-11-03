@@ -91,4 +91,4 @@ Cross-feature: service.py, api.py, tools.py -> FORBIDDEN (use DI)
 ## Related
 
 - ADR-PY-S03 (declares the DI principle and cross-feature rules - this ADR explains the mechanics)
-- ADR-PY-S04 (external API modules - follow the same DI pattern)
+- ADR-PY-S06 (external API modules - follow the same DI pattern)

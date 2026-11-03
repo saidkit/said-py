@@ -46,7 +46,7 @@ Start with Core, add layers as needed:
 | **HTTP**          | Building an HTTP API       | `main.py`, `<feature>/api.py`               |
 | **MCP**           | Building Claude Code tools | `mcp_server.py`, `<feature>/tools.py`       |
 | **Storage: DB**   | Need a database            | `lib/database.py`, `<feature>/models.py`    |
-| **External API**  | Wrapping a 3rd-party API   | Pure service module (ADR-PY-S04)            |
+| **External API**  | Wrapping a 3rd-party API   | Pure service module (ADR-PY-S06)            |
 | **Deployment**    | Containerizing             | `Dockerfile`, `docker-compose.yml`          |
 
 ## Adding a feature

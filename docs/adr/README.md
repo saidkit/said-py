@@ -2,7 +2,7 @@
 
 Point-in-time records of **why** a non-obvious decision was made. ADRs are history, not live state - read the relevant one when working in that area; **don't preload all of them**, and verify against the actual code (an ADR may have been superseded).
 
-All ADRs here are **System ADRs** (`ADR-PY-S0x`) - cross-cutting decisions **portable across SAID Python projects** (repository anatomy, stack, patterns). This is a starter template, so it ships **no application ADRs**: project- and product-specific decisions live in **feature specs** (`docs/features/<FEAT>-<NN>.md`) or in your own `ADR-PY-00x` records.
+All ADRs here are **STARTER ADRs** (`ADR-PY-S0x`) - cross-cutting decisions **portable across SAID Python projects** (repository anatomy, stack, patterns). This is a starter template, so it ships **no application ADRs**: project- and product-specific decisions live in **feature specs** (`docs/features/<FEAT>-<NN>.md`) or in your own `ADR-PY-00x` records.
 
 ## Quick Reference
 
@@ -11,8 +11,8 @@ All ADRs here are **System ADRs** (`ADR-PY-S0x`) - cross-cutting decisions **por
 | ADR-PY-S01-repository-structure    | Understand project layout                     |
 | ADR-PY-S02-python-project-setup    | Understand stack and tooling choices          |
 | ADR-PY-S03-feature-structure       | Create a new feature module                   |
-| ADR-PY-S04-pure-service-modules    | Wrap an external API (storage, payments, ...) |
 | ADR-PY-S05-dependency-injection    | Wire cross-feature deps, test with fakes      |
+| ADR-PY-S06-pure-service-modules    | Wrap an external API (storage, payments, ...) |
 
 ## Index
 
@@ -21,17 +21,17 @@ All ADRs here are **System ADRs** (`ADR-PY-S0x`) - cross-cutting decisions **por
 | ADR-PY-S01 | Repository structure         |
 | ADR-PY-S02 | Python project setup         |
 | ADR-PY-S03 | Feature structure            |
-| ADR-PY-S04 | Pure service modules         |
 | ADR-PY-S05 | Dependency injection         |
+| ADR-PY-S06 | Pure service modules         |
 
 ## Naming
 
-- **ADR-PY-S0x** = System ADR - cross-cutting, portable across SAID Python projects.
+- **ADR-PY-S0x** = STARTER ADR - cross-cutting, portable across SAID Python projects.
 - **ADR-PY-00x** = Project- / application-specific decisions.
 
 ## Creating a new ADR
 
-1. Propose the next sequential number (separate sequences for system ADRs and application ADRs).
+1. Propose the next sequential number (separate sequences for STARTER ADRs and application ADRs).
 2. Use `template.md`.
 3. Create an ADR when the decision **affects multiple features or is hard to reverse**. Record the decision and its *why*; link the feature / working notes that drove it.
 4. **Cross-reference** related ADRs in the Related section.
