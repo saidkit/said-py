@@ -4,6 +4,10 @@ The releases of this Python SAID starter, newest first. A cloned project records
 in its `## Lane` block (`SAID.version:`, the line under `SAID.lane:`); this file says what each release is.
 Versions follow [semver](https://semver.org/).
 
+## said-py@0.1.1 - 2026-11-04
+
+- The `## Lane` block is stamped `said@0.26.0`: the lane passes the said upgrade checks up to that release.
+
 ## said-py@0.1.0 - 2026-10-21
 
 Initial versioned release of the **said-py** Python SAID starter, shaped for the `said` plugin **0.22.1**
