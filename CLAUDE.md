@@ -134,9 +134,8 @@ This template is the **context spine** (`docs/conventions.md`, `docs/adr/`, `doc
 
 - **Triage** (find where a bug/behavior lives) -> `/said:triage`
 - **Phase 1 - Scope** -> `/said:scope-refine` (from a handoff / current branch) or `/said:scope-grill` (ideate a thin idea) -> writes `docs/working/<feature>/scope.md`
-- **Phase 2 - Architect** -> `/said:architect` (`scope.md` -> `docs/features/<FEAT>-<NN>.md` + `<FEAT>-<NN>.tasks.md`); `/said:add-task` to append a task discovered mid-flight
-- **Phase 3 - Implement** -> `/said:impl` (drive a task `Todo -> Done` under TDD); `/said:review-ux` (the surface gate, here the `api-schema` Checker)
-- **Phase 3.5 - Verify** -> `/said:review-qa` (quality gates + `### Fix` integrity) then `/said:accept` (acceptance-criteria contract)
+- **Phase 2 - Act** -> `/said:architect` the spec + task log, `/said:add-task` for new tasks mid-flight; then `/said:impl` (drive a task `Todo -> Done` under TDD), `/said:review-ux` (per-task surface gate, here the `api-schema` Checker)
+- **Phase 3 - Inspect** -> `/said:review-feature` (the sources read against the build), then `/said:review-qa` (quality gates + `### Fix` integrity), then `/said:accept` (acceptance-criteria contract)
 - **Phase 4 - Debrief** -> `/said:debrief` (feature retro; backport lessons into `docs/adr/` + `docs/conventions.md`)
 
 The **Workflow Process** above is the lightweight per-change loop; the `said:` phases are the full feature lifecycle. Both land in the same spine.
