@@ -14,6 +14,7 @@ All ADRs here are **STARTER ADRs** (`ADR-PY-S0x`) - cross-cutting decisions **po
 | ADR-PY-S04-versions-and-upgrades  | Stamp or read the starter's release; walk its upgrade playbooks |
 | ADR-PY-S05-dependency-injection    | Wire cross-feature deps, test with fakes      |
 | ADR-PY-S06-pure-service-modules    | Wrap an external API (storage, payments, ...) |
+| ADR-PY-S07-release-procedure       | Release this repo: tag, landing branch, push, done |
 
 ## Index
 
@@ -25,6 +26,7 @@ All ADRs here are **STARTER ADRs** (`ADR-PY-S0x`) - cross-cutting decisions **po
 | ADR-PY-S04 | Versions and upgrades        |
 | ADR-PY-S05 | Dependency injection         |
 | ADR-PY-S06 | Pure service modules         |
+| ADR-PY-S07 | Release procedure            |
 
 ## Naming
 

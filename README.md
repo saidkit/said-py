@@ -23,8 +23,9 @@ Python 3.12 is the compatibility floor; `.python-version` and Docker select 3.13
 ### Documentation (`docs/`)
 - **`CLAUDE.md`** - AI development guide and the `## Lane` block (entry point for Claude Code)
 - **`conventions.md`** - code patterns, import rules, the composition-root discipline
+- **`process-<id>.md`** - the process this repo runs, imported by `CLAUDE.md` § Process; replace or switch it off there
 - **`idea.md` / `vision.md`** - project context templates
-- **`adr/ADR-PY-SXX`** - STARTER ADRs, provided by the starter (repository structure, Python project setup, feature structure, pure service modules, dependency injection)
+- **`adr/ADR-PY-SXX`** - STARTER ADRs, provided by the starter (repository structure, Python project setup, feature structure, versions and upgrades, dependency injection, pure service modules, release procedure)
 - **`ux/feature-ux-rules.md`** - the surface-contract registry: `api` and `mcp` sections, each with its recipe-form Checker
 - **`qa/feature-qa-checklist.md`** - the `R-GATE-*` rows `/said:review-qa` runs at task close
 - **Feature templates** - spec and task-log templates under `docs/features/`

@@ -1,4 +1,4 @@
-.PHONY: help setup install dev mcp test coverage format format-check lint typecheck pre-commit openapi \
+.PHONY: help setup install dev mcp test test-one coverage format format-check lint typecheck pre-commit openapi \
        docker-build docker-dev docker-down clean
 
 UV := uv
@@ -27,6 +27,10 @@ mcp: ## Start the MCP server (stdio)
 # Test
 test: ## Run all tests with coverage
 	$(RUN) pytest
+
+test-one: ## Re-run the tests matching K=<pytest -k expression>, no coverage; nothing matched is a failure
+	@test -n "$(K)" || { echo "usage: make test-one K=<pytest -k expression>"; exit 1; }
+	$(RUN) pytest --no-cov -k "$(K)"
 
 coverage: ## Tests with an HTML coverage report
 	$(RUN) pytest --cov-report=html
