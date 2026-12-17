@@ -100,7 +100,7 @@ uv run --locked pytest tests/examples tests/test_mcp_stdio.py
 
 The PostgreSQL cases require Docker and create/remove only their own disposable containers. The ordinary test run explicitly skips them. `make pre-commit` runs `format-check`, lint, strict typing and tests. `make format` intentionally rewrites files; it is not verification. Run compatibility tests on Python 3.12 as well as the selected runtime; metadata/linters alone do not prove compatibility.
 
-No commits without an explicit request. Keep the root README an overview and the server README a pointer to runnable service guidance, without duplicate instructions.
+Keep the root README an overview and the server README a pointer to runnable service guidance, without duplicate instructions.
 
 ## Official references
 

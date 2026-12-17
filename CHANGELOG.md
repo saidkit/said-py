@@ -4,6 +4,13 @@ The releases of this Python SAID starter, newest first. A cloned project records
 in its `## Lane` block (`SAID.starter:`, beside `SAID.version:` for the said plugin); this file says what each release is.
 Versions follow [semver](https://semver.org/).
 
+## said-py@0.3.1 - 2026-12-17
+
+Playbook: `upgrade/said-py-0.3.1.md` (rollout `said-py-0.3.1`).
+
+- `docs/conventions.md`: the sentence "No commits without an explicit request." is removed; it contradicted the process's rule `R-PROCESS-COMMIT`, which the `R-COMMIT-01` line of `CLAUDE.md` names. A lane removes its own copy of the sentence.
+- `upgrade/said-py-0.3.1.md`: the playbook for a lane on 0.3.0, checks C1-C2; C1 also checks that the file the `R-COMMIT-01` line links exists.
+
 ## said-py@0.3.0 - 2026-12-14
 
 Playbook: `upgrade/said-py-0.3.0.md` (rollout `said-py-0.3.0`).
