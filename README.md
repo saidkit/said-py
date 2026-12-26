@@ -3,7 +3,7 @@
 AI-native **Python** starter: FastAPI, Pydantic v2, SQLAlchemy 2 (async), the official `mcp` SDK.
 Self-contained - its own conventions, ADRs, scaffold, and AI development guide (`CLAUDE.md`).
 
-Requires: the `said` plugin >= 0.22.1 (the engine release this kit was authored and validated against).
+Requires: the `said` plugin >= 1.0.0 (the release whose task and spec forms the templates follow).
 
 ## Quickstart
 
@@ -27,7 +27,7 @@ Python 3.12 is the compatibility floor; `.python-version` and Docker select 3.13
 - **`idea.md` / `vision.md`** - project context templates
 - **`adr/ADR-PY-SXX`** - STARTER ADRs, provided by the starter (repository structure, Python project setup, feature structure, versions and upgrades, dependency injection, pure service modules, release procedure)
 - **`ux/feature-ux-rules.md`** - the surface-contract registry: `api` and `mcp` sections, each with its recipe-form Checker
-- **`qa/feature-qa-checklist.md`** - the `R-GATE-*` rows `/said:review-qa` runs at task close
+- **`qa/feature-qa-checklist.md`** - the `R-GATE-*` definitions, the gates `make pre-commit` runs
 - **Feature templates** - spec and task-log templates under `docs/features/`
 
 ### Server app (`server/`)
