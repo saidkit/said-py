@@ -6,7 +6,7 @@
 
 ## Problem
 
-A lane needs to say on disk which releases it stands on, so that an operator and a session can tell whether it is current and which upgrades it owes. The stamp rule is the said plugin's versioning record, `ADR-SAID-S04`; this record states how this starter applies it.
+A lane needs to say on disk which releases it stands on, so that an operator and a session can tell whether it is current and which upgrades it owes. The stamp rule comes from the said plugin's versioning rule (a hand-set marker per release, a release history, marker not migration); this record states how this starter applies it.
 
 ## Decision
 
@@ -26,4 +26,4 @@ A lane needs to say on disk which releases it stands on, so that an operator and
 
 ## Related
 
-**ADRs:** `ADR-SAID-S04` (the stamp rule: the marker, the release history, marker not migration).
+**ADRs:** `ADR-PY-S02` (the stack and gate commands a playbook's check blocks run).
