@@ -1,82 +1,31 @@
 # <FEAT>-<NN>: [Feature Name]
 
-**Surface:** <api | mcp | none>
-<!-- Inherits the lane `SAID.surface:` (`api`).
-     Set `none` for a feature that ships no endpoint and no tool
-     (for example an internal-library feature) - the declared reviewer then
-     SKIPs it. An `api` feature is gated against the `api` section of
-     `docs/ux/feature-ux-rules.md`; an `mcp` feature against its `mcp` section. -->
+**Surface:** `<api | mcp | none>`
 
-## Context to load alongside this spec
-- `docs/adr/<ADR-PY-XXX>.md` - <why it applies>
-- `server/src/app/features/<related>/` - <related code>
-- `docs/features/<FEAT>-<NN>.tasks.md` - implementation log
+<!-- Surface: write the line only when the feature differs from the lane's `SAID.surface:`; no line = the lane's medium.
+     `none` = the feature ships no endpoint and no tool (an internal library): the lane's Checker skips it. An `api` feature
+     is gated against the `api` section of `docs/ux/feature-ux-rules.md`, an `mcp` feature against its `mcp` section. -->
 
-(Load these before authoring or modifying code in this feature.)
+## Purpose
+[Who is stuck today, on what, and what changes for them once this is built. One short paragraph.]
 
-## What & Why
-**User Story:** As a [user], I want [goal] so that [benefit]
-**Business Value:** [Why this matters]
+## Non-goals
+- [What a reader could expect here and will not get.]
+
+## Sources
+<!-- At most five: the documents that rule this feature (an ADR, a UX rule file, an upstream spec, a decision ledger, a sibling feature). -->
+- `docs/adr/<ADR-PY-XXX>.md` - [why it rules this feature]
 
 ## Requirements
-
-### Functional Requirements
-- [ ] [Core functionality requirement 1]
-- [ ] [Core functionality requirement 2]
-- [ ] [Core functionality requirement 3]
-
-### Technical Requirements
-<!-- Include sections relevant to your project's active layers (see CLAUDE.md) -->
-
-**API Endpoints** (if HTTP layer):
-- [ ] [METHOD] /api/v1/path - [description]
-
-**MCP Tools** (if MCP layer):
-- [ ] Tool: `[feature_action]` - input: [schema], output: [shape], side effects: [files/APIs]
-
-**Storage** (if applicable):
-- [ ] Database: [SQLAlchemy model changes]
-- [ ] Filesystem: [paths written/read]
-
-**External APIs** (if applicable):
-- [ ] [API name]: [what it's used for, auth method]
-
-**Performance:**
-- [ ] [Response time/throughput requirements]
-
-## Acceptance Criteria
-```gherkin
-Given [initial state]
-When [caller action]
-Then [expected outcome]
-
-And [additional condition]
-Then [additional outcome]
-```
-
-## Definition of Done
-- [ ] All functional requirements implemented
-- [ ] All technical requirements met
-- [ ] Tests pass (`cd server && make test`)
-- [ ] Code formatted (`cd server && make format`)
-- [ ] Type-check passes (`cd server && make typecheck`)
-- [ ] Manual testing completed
-- [ ] Feature spec updated
-
-## Feature Tasks
-
-<!-- Optional: for features that discover subtasks during implementation.
-     Keep the summary table here; put detailed analysis in a companion file.
-     Create: <FEAT>-<NN>.tasks.md (same directory, same prefix).
-
-| Task | Title | Status |
-|---|---|---|
-| <FEAT><NN>-PY-01 | [Short title] | Todo / Done / Canceled |
-
-Detailed task log: [<FEAT>-<NN>.tasks.md](<FEAT>-<NN>.tasks.md)
--->
-
-## Related
-- **ADRs:** [Link to relevant architectural decisions]
-- **Features:** [Link to dependent/related features]
-- **Issues:** [Link to issues/tickets]
+<!-- One line a requirement: the end state seen from outside, present tense, never how it is built, with every surface
+     where it shows (an HTTP endpoint, an MCP tool, a command, stored data, a document). Then one to three acceptance lines,
+     each a thing to observe; every surface the requirement names is in one of them. A number is never reused; a later
+     requirement takes the next one.
+     Name a surface exactly: an endpoint by its method, path, status and body; an MCP tool by its name, input, output
+     and side effects; stored data by what is kept and where; an external API by what it is used for and how it signs in.
+     A limit (response time, throughput) is a requirement with its number. -->
+- **R1 - [What is true once this is built, on which surfaces, with the rule that governs it, if any.]**
+  - [ ] [On surface A the user does X and sees Y; surface B, the command, prints Z.]
+  - [ ] [The near miss: what must not happen.]
+- **R2 - [The next end state, and where it shows.]**
+  - [ ] [How a reader of this line alone checks it.]

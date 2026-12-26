@@ -15,7 +15,7 @@ Feature specs and append-only task logs live here.
 Feature authoring per the SAID workflow:
 
 - **New feature**: `/said:architect <scope-path>` - Act's Architect step generates the spec + initial task log from a `scope.md`
-- **New task on an existing feature**: `/said:add-task <feature-id> [bug] [priority=High|Medium|Low]`
+- **New task on an existing feature**: `/said:add-task <feature-id> [bug] [lane=<LANE>]`
 - **Act**: `/said:impl <task-id>` - drives Phase A (Classify + Inventory) -> Phase B (Build) -> Phase C (Verify + close)
 
 ## Related
@@ -23,4 +23,4 @@ Feature authoring per the SAID workflow:
 - `template.md` - feature-spec stencil
 - `template-tasks.md` - task-log stencil + authoring discipline + the working-folder-vs-task-body rule
 - `docs/adr/README.md` - ADR registry (decisions + relationships)
-- `docs/qa/feature-qa-checklist.md` - the `R-GATE-*` definitions a task's Acceptance cites
+- `docs/qa/feature-qa-checklist.md` - the `R-GATE-*` definitions, the lane's quality gates
