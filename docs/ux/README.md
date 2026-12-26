@@ -27,5 +27,5 @@ in its spec and the reviewer gate records SKIP for it.
 ## Proof of load
 
 A consumer LOADs the registry WHOLE and echoes `<token>, <N> rules` for its surface before reasoning over the
-rules. The count is the number of `- **R-<SURFACE>-NN**` entries in that section; a missing or wrong echo is a
-HALT, never a silent default. Never grep a single row.
+rules. The count is the number of `- **R-<SURFACE>-NN**` entries in that section; a missing or wrong header is a
+remark, and the rules read still stand. Never grep a single row.

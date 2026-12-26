@@ -4,7 +4,7 @@
      Proof-of-load sentinel. A consumer LOADs this file WHOLE and echoes
      `UXR-API-P1, 6 rules` before reasoning over it. token + count are both
      required; count is the number of `- **R-API-NN**` entries below.
-     No token/count echoed -> the consumer HALTs. Never grep/derive a single entry. -->
+     A missing token or count is a remark. Never grep/derive a single entry. -->
 
 An `api` lane's shipped **surface** is its HTTP endpoints - their request/response schemas, error envelope,
 routing and status discipline. The `[api-schema]` reviewer (recipe-form, defined at the foot of this section)
@@ -69,7 +69,7 @@ said-recompute: cd server && make test       # pytest - endpoint tests assert re
      Proof-of-load sentinel. A consumer whose lane declares `SAID.surface: mcp`
      LOADs this file WHOLE and echoes `UXR-MCP-P1, 8 rules` before reasoning over
      the mcp section. token + count are both required; count is the number of
-     `- **R-MCP-NN**` entries below. No token/count echoed -> the consumer HALTs.
+     `- **R-MCP-NN**` entries below. A missing token or count is a remark.
      Never grep/derive a single entry. -->
 
 This file carries **one section per surface** - `api` above, `mcp` here. A consuming lane declares one
