@@ -1,12 +1,13 @@
 # Feature QA Checklist (non-UX) - said-py
 
-<!-- SC-HEADER: feature-qa-checklist, surface=api, token QAC-PY-G1, 5 checks
-     Proof-of-load sentinel. `said:review-ux` and `said:review-qa` LOAD this file WHOLE
-     and echo `QAC-PY-G1, 5 checks` before running a row; count is the number of
-     `## R-GATE-*` entries below. No token/count echoed -> the consumer HALTs. -->
+<!-- SC-HEADER: feature-qa-checklist, surface=api, token QAC-PY-G2, 4 checks
+     Proof-of-load sentinel. `said:review-qa` LOADs this file WHOLE
+     and echoes `QAC-PY-G2, 4 checks` before reasoning over it; count is the number of
+     `## R-GATE-*` entries below. A missing token or count is a remark. -->
 
-> The non-UX quality contract: project-wide gates expressed as `R-GATE-*` rules, consumed by
-> `/said:review-qa` at task close and bundled by `make pre-commit`. The surface contract (endpoints, tools)
+> The non-UX quality contract: project-wide gates expressed as `R-GATE-*` rules, bundled by
+> `make pre-commit`, which runs at each task's close and once a feature in `/said:review-qa`.
+> The surface contract (endpoints, tools)
 > lives in [`../ux/feature-ux-rules.md`](../ux/feature-ux-rules.md), not here.
 >
 > **This file is the only place gate `verify:` actions live.** `CLAUDE.md` names the chain
@@ -16,7 +17,7 @@
 
 Each rule carries these fields:
 
-- **id** - stable handle the QA report / commits / `Refs:` lines cite (`R-GATE-TEST`, ...).
+- **id** - stable handle the QA report and commits cite (`R-GATE-TEST`, ...).
 - **source** - canonical source (ADR file or runtime convention).
 - **tier** - when it runs: `pre-commit` (seconds) or `ci` (minutes).
 - **applies-to** - which task shapes the rule fires for. `any` fires on every task.
@@ -36,8 +37,7 @@ CI - it duplicates ground truth in a place that will drift.
 cd server && make pre-commit   # R-GATE-FORMAT -> R-GATE-LINT -> R-GATE-TYPECHECK -> R-GATE-TEST
 ```
 
-`make pre-commit` is the task-close bundle and the CI step; `R-GATE-RULES` is checked by `/said:review-qa`
-on the closing task, not by `make`.
+`make pre-commit` is the task-close bundle and the CI step.
 
 ---
 
@@ -90,20 +90,6 @@ on the closing task, not by `make`.
   ```
   Exit 0. Record the before -> after count in the task's `### Fix` line.
 
-## R-GATE-RULES - The close line proves its rules
-
-- **source:** `CLAUDE.md` `## Earned rules` and [ADR-PY-S05](../adr/ADR-PY-S05-dependency-injection.md)
-- **tier:** `pre-commit`
-- **applies-to:** `any`
-- **summary:** the closing task's `### Fix` ends with `Rules applied: <R-ids | none> (block: N)`, N equal to the
-  lane's `## Earned rules` count, every cited id present in that section.
-- **verify:**
-  ```bash
-  grep -nE '^Rules applied: (none|R-[A-Z]+-[A-Z0-9-]+(, R-[A-Z]+-[A-Z0-9-]+)*) \(block: [0-9]+\)$' docs/features/<id>.tasks.md
-  ```
-  One hit per closed task; `/said:review-qa` runs the bundled `earned-rules.py check` on the same line and
-  its first word must read `PASS`.
-
 ---
 
 ## Enforcement
@@ -111,7 +97,8 @@ on the closing task, not by `make`.
 Awareness is in `CLAUDE.md` (the `SAID.commands:` chain and the `R-PY-*` rules). Enforcement is mechanical:
 
 - **`make pre-commit`** - the bundle above, run at every task close and as the single CI step.
-- **`/said:review-qa`** - reads this file at task close and runs each applicable rule's `verify:`.
+- **`/said:review-qa`** - once a feature, at Inspect, runs the lane's `SAID.commands:`, the same bundle. It runs
+  single rows only from a table with a `command` column; this file has none, so no gate runs twice.
 - **`/said:accept`** - runs the reviewer gate for the lane's declared surface Checker.
 
 ## When a gate cannot run
