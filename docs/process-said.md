@@ -7,14 +7,14 @@ The `said:` plugin's skills drive each feature through Scope, Act, Inspect and D
 - **The unit of work:** a task entry in the feature's task log; templates in `docs/features/` (`template.md`, `template-tasks.md`).
 - **The path of a unit:** the SAID workflow and the per-change loop below.
 - **Who commits, when, where:** process rule `R-PROCESS-COMMIT` below.
-- **What closes a unit:** `/said:review-feature`, `/said:review-qa` and `/said:accept` passing, then the feature's `/said:debrief`.
+- **What closes a unit:** `/said:review-feature`, `/said:review-ux` (only where `SAID.reviewers:` names a Checker it runs), `/said:review-qa` and `/said:accept` passing, then the feature's `/said:debrief`.
 - **Its own rules:** § Process rules below; earned rules stay in `CLAUDE.md` § Earned rules.
 - **Precedence:** `CLAUDE.md` § Hard constraints, then § Earned rules, then this process's rules and the QA contract, then `docs/conventions.md` and rule files, then the plan, then the specs.
 
 ## Process rules
 - **R-PROCESS-UNIT** - The unit of work is a task of a feature; how a feature is organized -> § Feature organization
-- **R-PROCESS-DONE** - Before marking a task complete (after Quality Gates passed): update Feature (`docs/features/<id>.md`) and Task Log (`docs/features/<id>.tasks.md`) with done items.
-- **R-PROCESS-COMMIT** - The session commits on the feature's branch, once per task: a task that closes green (`Status: Done`, the quality gate passing) is committed right after its close, before the next task starts. The default branch moves only by a release (`R-RELEASE-01` rule). Pushing is the principal's job.
+- **R-PROCESS-DONE** - Before marking a task complete (after Quality Gates passed): write the task's own entry in the Task Log (`docs/features/<id>.tasks.md`): `Status:`, `### Fix`, the ticked Acceptance lines, and `### Notes` when a spec line became false or the next builder would be misled. The feature's spec is made true at the debrief.
+- **R-PROCESS-COMMIT** - The session commits on the feature's branch, once per task: a task that closes green (`Status: Done`, the quality gate passing) is committed right after its close, before the next task starts. A held task built ahead (`/said:impl <task-id> ahead`) is committed when its checks pass, and again at its close. The default branch moves only by a release (`R-RELEASE-01` rule). Pushing is the principal's job.
 
 ## Workflow Process (the per-change loop)
 1. **Analyze** - Understand the task (load minimal context)
@@ -29,9 +29,9 @@ This template is the **context spine** (`docs/conventions.md`, `docs/adr/`, `doc
 
 - **Triage** (find where a bug/behavior lives) -> `/said:triage`
 - **Scope** -> `/said:scope-refine` (from a handoff / current branch) or `/said:scope-grill` (ideate a thin idea) -> writes `docs/working/<feature>/scope.md`
-- **Act** -> `/said:architect` the spec + task log, `/said:add-task` for new tasks mid-flight; then `/said:impl` drives each task `Todo -> Done` under TDD, and its close runs the quality gate and `/said:review-ux` (the surface Checker the lane's `SAID.reviewers:` names) before the task is marked Done
-- **Inspect** -> once every task is Done, over the whole feature: `/said:review-feature` (the sources read against the build), then `/said:review-qa` (the full gate recompute + `### Fix` integrity), then `/said:accept` (acceptance-criteria contract)
-- **Debrief** -> `/said:debrief` (feature retro; backport lessons into `docs/adr/` + `docs/conventions.md`)
+- **Act** -> `/said:architect` the spec + task log, `/said:add-task` for new tasks mid-flight; then `/said:impl` drives each task `Todo -> Done`: it builds the task with its tests, in any order, each new test able to fail; at the close the task's reviews come first (`/said:review-ux <task-id>` only for a task whose `### Decisions` says `UX review: owed`), then the full quality gate once, before the task is marked Done
+- **Inspect** -> once every task is Done, over the whole feature: `/said:review-feature` (the sources read against the build), then `/said:review-ux <feature-id>` (only where `SAID.reviewers:` names a Checker it runs: one review of every screen the feature added or changed), then `/said:review-qa` (the full gate recompute + the QA checklist rows that name a command), then `/said:accept` (acceptance-criteria contract)
+- **Debrief** -> `/said:debrief` (the short close: the spec made true and the feature's decisions carried into it, one close line, at most three lessons and at most three proposals; a change to an ADR or `docs/conventions.md` is a proposal the principal decides)
 
 The **Workflow Process** above is the lightweight per-change loop; the `said:` phases are the full feature lifecycle. Both land in the same spine.
 
@@ -47,6 +47,6 @@ Task Log is managed in `docs/features/<id>.tasks.md` files per each feature.
 Critical rules (full set in template-tasks.md):
 - **NEVER overwrite or strip detail** from existing entries
 - **New tasks get new IDs** appended at the end (no mid-task amendments)
-- **`### Fix` = one verification line** + the `Rules applied:` close line + optional one-liners - never `**Files added:**` blocks; files are derivable from `git log --name-only`
-- **When updating status**: change only `Status:` line; add/update `### Fix`, optionally `### Deviations` and `### Gotchas`
+- **`### Fix` = one verification line** + optional one-liners - never `**Files added:**` blocks; files are derivable from `git log --name-only`
+- **When updating status**: change only `Status:` line; add/update `### Fix`, and `### Notes` when there is something to say
 - **When adding new tasks**: Append new `## <TASK.ID>` sections at the end, in "SAID.id-shape" format. Never reorganize or renumber existing tasks.
