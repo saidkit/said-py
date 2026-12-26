@@ -123,11 +123,11 @@ This table binds SAID STARTER ADRs shortnames -> this lane's concrete ADR file
 |---|---|---|
 | feature-structure-ADR | `docs/adr/ADR-PY-S03-feature-structure.md` | `/said:impl` |
 | service-adapter-ADR | `docs/adr/ADR-PY-S05-dependency-injection.md` | `/said:impl` |
-| earn-its-place-ADR | - not yet promoted; the threshold is stated in `docs/adr/README.md` | `/said:review-qa`, `/said:debrief` |
+| earn-its-place-ADR | - not yet promoted; the threshold is stated in `docs/adr/README.md` | `/said:review-qa` |
 
 `service-adapter-ADR` companion: `docs/adr/ADR-PY-S06-pure-service-modules.md` defines the external-API wrapper shape; S05 carries the injection/mocking discipline the skills cite (tests wire deps at the composition root through `create_app(...)` overrides, **never** by patching module globals).
 
-A task's `Refs:` line may cite either the shortname or the ADR path - `/said:review-qa` matches both against `docs/qa/feature-qa-checklist.md`, whose `R-GATE-*` rows are the mechanical gates.
+A rule line or a task cites either the shortname or the ADR path. The mechanical gates are the `R-GATE-*` rules of `docs/qa/feature-qa-checklist.md`, run through `SAID.commands:`.
 
 ## Core Principles
 - **Context Efficiency** - Load only what you need
