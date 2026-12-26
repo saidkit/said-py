@@ -4,6 +4,21 @@ The releases of this Python SAID starter, newest first. A cloned project records
 in its `## Lane` block (`SAID.starter:`, beside `SAID.version:` for the said plugin); this file says what each release is.
 Versions follow [semver](https://semver.org/).
 
+## said-py@0.4.0 - 2026-12-26
+
+Playbook: `upgrade/said-py-0.4.0.md` (rollout `said-py-0.4.0`). Needs the said plugin 1.0.0 or later.
+
+- `docs/features/template.md`: the short spec: Purpose, Non-goals, Sources, and Requirements, each with its acceptance lines; `**Surface:**` is written only where a feature differs from the lane's. The older sections are gone; the endpoint, MCP tool, storage and external API prompts are now hints under Requirements.
+- `docs/features/template-tasks.md`: the short task: an outcome title, Status, Covers, Why, Decisions, Acceptance, then `### Fix` and `### Notes` at the close. `Priority`, `Refs`, Problem, Approach, Reading list, Deviations, Gotchas, Out of scope, the summary table and the `Rules applied:` line are gone; entries already written stay as they are. A task held on the operator's question carries the question with its options and may be built ahead; an answer lifts only the question it names.
+- `docs/features/README.md`: the `/said:add-task` line shows `[bug] [lane=<LANE>]`, with no priority; the gates line no longer says that a task cites them.
+- `docs/process-said.md`, the same file in every SAID starter: a closing task writes its own log entry, and the spec is made true at the debrief; a held task built ahead is committed when its checks pass and again at its close; tests may be written before or after the code, each able to fail; `/said:review-ux` runs once a feature, before `/said:review-qa`, and at a task's close only where the task asks for it; `/said:review-qa` runs the checklist rows that name a command; the debrief is short.
+- `docs/qa/feature-qa-checklist.md`: the gate `R-GATE-RULES` is removed. It asked for a `Rules applied:` line that no task has any more and for a script the plugin no longer ships. Four gates remain, the four `make pre-commit` runs; the header's token is `QAC-PY-G2`. The file says when `/said:review-qa` runs, once a feature.
+- `docs/adr/ADR-PY-S04-versions-and-upgrades.md`: the stamp rule is stated in words, where it named a record that only the plugin's own repo holds.
+- `CLAUDE.md`: the `earn-its-place-ADR` row no longer names `/said:debrief`; the sentence on `Refs:` lines gives way to where the mechanical gates run. `SAID.version:` is said@1.0.0.
+- `docs/ux/feature-ux-rules.md`, `docs/ux/README.md`: a missing token or count is a remark, not a HALT.
+- `README.md`: the kit requires said 1.0.0; the checklist line says what the gates are.
+- `upgrade/said-py-0.4.0.md` (new): the playbook for a lane on 0.3.1, checks C1-C5.
+
 ## said-py@0.3.1 - 2026-12-17
 
 Playbook: `upgrade/said-py-0.3.1.md` (rollout `said-py-0.3.1`).
