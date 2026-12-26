@@ -71,8 +71,7 @@ Report what moved, was added, or was cut before saving.
 
 ---
 
-## Debrief close (YYYY-MM-DD)
-<!-- Written by /said:debrief: the heading and one line, `- Close <n>: <first close, <count> tasks | reopen of <task ids>>`. A task closed below the last footer is a reopen, closed by the next footer. -->
+<!-- Written by /said:debrief at the close, not before, since the board reads the heading as a closed feature: `## Debrief close (YYYY-MM-DD)` and one line, `- Close <n>: <first close, <count> tasks | reopen of <task ids>>`. A task closed below the last footer is a reopen, closed by the next footer. -->
 
 ## Lifted holds
 <!-- One line per lifted `Blocked-on question` marker; see the holds paragraph above. Empty until a hold is lifted. -->
