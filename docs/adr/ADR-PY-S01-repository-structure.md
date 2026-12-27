@@ -46,7 +46,7 @@ The repo's development process (how work is planned, built, checked and closed) 
   - an earned rule (those stay in `CLAUDE.md`);
   - anything a script parses.
 - **What stays in `CLAUDE.md`**, whatever the process: `## Lane` and `## Earned rules`, because the engine's scripts read them there and do not follow imports; the stack's commands, references and gates; and the project part with `## Hard constraints`.
-- **The file is the repo's own.** A starter or plugin ships one only as a starting copy; the repo edits it. Of the said skills only `/said:setup` checks `## Process`. `/said:impl` reads the commit rule there when `R-COMMIT-01` points to it, and commits nothing when no process is on. The other skills run on a repo whatever it says.
+- **The file is the repo's own.** A starter or plugin ships one only as a starting copy; the repo edits it. Of the said skills only `/said:setup` checks `## Process`. `/said:impl`, `/said:said` and `/said:debrief` read the commit rule there when `R-COMMIT-01` points to it, and commit nothing when no process is on. The other skills run on a repo whatever it says.
 
 ## Alternatives Considered
 
