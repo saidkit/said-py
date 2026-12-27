@@ -4,6 +4,19 @@ The releases of this Python SAID starter, newest first. A cloned project records
 in its `## Lane` block (`SAID.starter:`, beside `SAID.version:` for the said plugin); this file says what each release is.
 Versions follow [semver](https://semver.org/).
 
+## said-py@0.4.1 - 2026-12-27
+
+Playbook: `upgrade/said-py-0.4.1.md` (rollout `said-py-0.4.1`). It needs said 1.0.1 or later; walk the plugin's own playbook `said-1.0.1` first.
+
+- `CLAUDE.md`: the comment under `## Process` no longer offers to switch the process off. The starter still ships the import as a TODO; a project replaces it with the live line at setup (`/said:setup --fix`). Until then `/said:setup` reports a BLOCKER, in a fresh copy of this starter too.
+- `CLAUDE.md`: `SAID.version: said@1.0.1`.
+- `README.md`: the `process-<id>.md` line says that a project replaces the shipped TODO at setup, and no longer offers to switch the process off.
+- `README.md`: "After cloning" has a step that switches the process on; the kit requires said 1.0.1.
+- ADR-PY-S01: `## Process` holds one live import line, no longer "at most one"; the item on switching the process off is now about the TODO the starter ships. Of the said skills only `/said:setup` checks the section; `/said:impl`, `/said:said` and `/said:debrief` read the commit rule there when `R-COMMIT-01` points to it, and commit nothing when no process is on.
+- `upgrade/said-py-0.4.1.md`: the playbook for a lane on 0.4.0, checks C1-C4. A lane that runs a process takes the changed words; a lane with no live import adds the line.
+- The playbook 0.3.0 stays as released. Where it says that a lane can switch its process off, or that no said skill reads `## Process`, this release replaces it.
+- Nothing under `server/` changed.
+
 ## said-py@0.4.0 - 2026-12-26
 
 Playbook: `upgrade/said-py-0.4.0.md` (rollout `said-py-0.4.0`). Needs the said plugin 1.0.0 or later.
