@@ -3,7 +3,7 @@
 AI-native **Python** starter: FastAPI, Pydantic v2, SQLAlchemy 2 (async), the official `mcp` SDK.
 Self-contained - its own conventions, ADRs, scaffold, and AI development guide (`CLAUDE.md`).
 
-Requires: the `said` plugin >= 1.0.0 (the release whose task and spec forms the templates follow).
+Requires: the `said` plugin >= 1.0.1 (the task and spec forms of the templates are those of 1.0.0; 1.0.1 checks that a process is on).
 
 ## Quickstart
 
@@ -113,8 +113,9 @@ make openapi      # write openapi.json
 1. Update `server/pyproject.toml` name, `APP_NAME` in `server/.env.example`, `docs/idea.md`, and `docs/vision.md`.
 2. Set a real `SECRET_KEY` (`openssl rand -hex 32`); every environment except development and test refuses the placeholder.
 3. Keep or delete the example features (`server/src/app/features/health/`, `auth/`); `health/` is the dual-layer reference.
-4. Create your first feature spec: `docs/features/<FEAT>-01.md` from `docs/features/template.md`.
-5. Read `CLAUDE.md`, then `docs/adr/README.md` for the decision landscape.
+4. **Switch the process on:** run `/said:setup --fix`. It offers `docs/process-said.md` or a process file of your own, and on your yes writes the import line in place of the TODO under `## Process` in `CLAUDE.md`. Until then `/said:setup` reports a BLOCKER.
+5. Create your first feature spec: `docs/features/<FEAT>-01.md` from `docs/features/template.md`.
+6. Read `CLAUDE.md`, then `docs/adr/README.md` for the decision landscape.
 
 ## License
 
