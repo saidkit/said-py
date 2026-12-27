@@ -178,7 +178,7 @@ Full context in linked ADR or files:
 
 ## Process
 The process this repo runs (how work is planned, built, checked and closed) is the file imported below.
-<!--To change the process, write `docs/process-<id>.md` and import it instead; to switch the process off, comment out the import (`ADR-PY-S01` § The process is a file the instructions import). -->
+<!--To change the process, write `docs/process-<id>.md` and import it instead (`ADR-PY-S01` § The process is a file the instructions import). The starter ships the TODO below; a project replaces it with the live line at setup (`/said:setup --fix`). -->
 <!--TODO: @docs/process-<id>.md-->
 
 <!-- PROJECT-SPECIFIC SECTION - intentionally empty in the said-py starter.
