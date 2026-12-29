@@ -24,8 +24,8 @@
      Name a surface exactly: an endpoint by its method, path, status and body; an MCP tool by its name, input, output
      and side effects; stored data by what is kept and where; an external API by what it is used for and how it signs in.
      A limit (response time, throughput) is a requirement with its number. -->
-- **R1 - [What is true once this is built, on which surfaces, with the rule that governs it, if any.]**
+- **REQ-PROJ01-01-list-has-a-search - [What is true once this is built, on which surfaces, with the rule that governs it, if any.]**
   - [ ] [On surface A the user does X and sees Y; surface B, the command, prints Z.]
   - [ ] [The near miss: what must not happen.]
-- **R2 - [The next end state, and where it shows.]**
+- **REQ-PROJ01-02-list-shows-the-owner - [The next end state, and where it shows.]**
   - [ ] [How a reader of this line alone checks it.]

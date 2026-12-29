@@ -43,11 +43,11 @@ Report what moved, was added, or was cut before saving.
 
 **`Status:`** - `Todo (<date>)`, `Backlog (<date>)`, `Done (<date>)` or `Canceled (<date>)`. The board prints the status from this line; the log keeps no status table.
 
-**`Covers:`** - the line right after the status: the requirements of the spec the task builds (`R1, R3`), plus ids of the project's ledgers where it keeps them (a todo or backlog entry `@<ms>`, a UX rule `<rules-file>#<rule-id>`, a source anchor `<file>#<heading-id>`), separated by `, `. Left out when the task builds no requirement. Never a bare `R-` id: that is an earned rule.
+**`Covers:`** - the line right after the status: the requirements of the spec the task builds (`REQ-PROJ01-02-list-shows-the-owner`), plus ids of the project's ledgers where it keeps them (a todo or backlog entry `@<ms>`, a UX rule `<rules-file>#<rule-id>`, a source anchor `<file>#<heading-id>`), separated by `, `. Left out when the task builds no requirement. Never a bare `R-` id: that is an earned rule.
 
 **`### Decisions`** - only what is already decided and the code does not show, each with its source: an operator's decision, a boundary that must not be crossed, a source outside the repo.
 
-**`### Acceptance`** - each line a thing to observe that names the surface where it shows (an HTTP endpoint, an MCP tool, a command, stored data, a document), one for every surface the task changes. The lines of the covered requirement are not repeated: `/said:accept` reads them with these. When they say it all, one line: `- [ ] R1 as the spec states it.`
+**`### Acceptance`** - each line a thing to observe that names the surface where it shows (an HTTP endpoint, an MCP tool, a command, stored data, a document), one for every surface the task changes. The lines of the covered requirement are not repeated: `/said:accept` reads them with these. When they say it all, one line: `- [ ] REQ-PROJ01-02-list-shows-the-owner as the spec states it.`
 
 **Feature close.** When the last task is Done, Inspect runs `/said:review-feature` first (it spawns the `said:feature-reviewer` agent, which reads the feature's sources, the spec and every task's `Covers:` ids against the build, one row per source item), then `/said:review-qa` and `/said:accept`. `/said:debrief` then appends the `## Debrief close` footer: its heading and one line.
 
@@ -56,7 +56,7 @@ Report what moved, was added, or was cut before saving.
 ## <FEAT><NN>-PY-01: [The outcome, in one line]
 
 **Status:** Todo (YYYY-MM-DD)
-**Covers:** R1
+**Covers:** REQ-PROJ01-02-list-shows-the-owner
 
 ### Why
 [What is wrong or missing today, and for whom; for a bug, its cause, if known.]
