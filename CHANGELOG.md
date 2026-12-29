@@ -4,6 +4,13 @@ The releases of this Python SAID starter, newest first. A cloned project records
 in its `## Lane` block (`SAID.starter:`, beside `SAID.version:` for the said plugin); this file says what each release is.
 Versions follow [semver](https://semver.org/).
 
+## said-py@0.5.0 - 2026-12-29
+
+Playbook: `upgrade/said-py-0.5.0.md` (rollout `said-py-0.5.0`). It needs said 1.3.0 or later.
+
+- `docs/features/template.md` and `template-tasks.md`: a requirement has a full id, `REQ-<feature>-<NN>-<two to five words>`, where they showed `R1`. A feature opened under `R<n>` is finished under `R<n>`.
+- `upgrade/said-py-0.5.0.md` (new): the playbook for a lane on 0.4.1, checks C1 and C2.
+
 ## said-py@0.4.1 - 2026-12-27
 
 Playbook: `upgrade/said-py-0.4.1.md` (rollout `said-py-0.4.1`). It needs said 1.0.1 or later; walk the plugin's own playbook `said-1.0.1` first.
