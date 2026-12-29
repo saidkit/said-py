@@ -99,7 +99,7 @@ Awareness is in `CLAUDE.md` (the `SAID.commands:` chain and the `R-PY-*` rules).
 - **`make pre-commit`** - the bundle above, run at every task close and as the single CI step.
 - **`/said:review-qa`** - once a feature, at Inspect, runs the lane's `SAID.commands:`, the same bundle. It runs
   single rows only from a table with a `command` column; this file has none, so no gate runs twice.
-- **`/said:accept`** - runs the reviewer gate for the lane's declared surface Checker.
+- **The lane's surface Checker** - no skill starts it; the operator may run it by hand.
 
 ## When a gate cannot run
 
