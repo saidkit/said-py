@@ -11,8 +11,8 @@ SAID lane definition. Every path below is relative to this lane's root.
 - SAID.feature-spec: docs/features/<id>.md
 - SAID.task-log:     docs/features/<id>.tasks.md
 - SAID.working:      docs/working/<id>/
-- SAID.id-shape:     <FEAT><NN>-PY-<NN>
-- SAID.adr-prefix:   ADR-PY-*
+- SAID.id-shape:     <FEAT><NN>-<LANE>-<NN>
+- SAID.adr-prefix:   ADR-<LANE>-*
 - SAID.surface:      api
 - SAID.reviewers:    [api-schema]
 - SAID.commands:     cd server && make pre-commit
@@ -84,7 +84,8 @@ When this starter is stacked under a root orchestrator, the root owns progressiv
   - `features/` - the process's specs, task logs and templates (§ Process): read `README.md` for structure reference
   - `qa/feature-qa-checklist.md` - `R-GATE-*` definitions
   - `ux/feature-ux-rules.md` - surface-contract registry (`api`, `mcp`) + `ux/README.md`
-  - `adr/ADR-PY-SXX-topic.md` - architecture decisions
+  - `adr/ADR-PY-SXX-topic.md` - STARTER ADRs, came with the starter
+  - `adr/ADR-<LANE>-00x-topic.md` - the lane's own ADRs
 
 ## Navigation Map
 
@@ -96,7 +97,7 @@ When this starter is stacked under a root orchestrator, the root owns progressiv
 | Middleware        | `server/src/app/middleware/`        | web layer: editing middleware         |
 | Database          | `server/src/app/lib/database.py`    | storage layer: engine and sessions    |
 | Tests             | `server/tests/` (mirrors `src/app`) | writing/debugging tests               |
-| ADRs              | `docs/adr/ADR-PY-XXX-topic.md`      | an architectural decision             |
+| ADRs              | `docs/adr/ADR-<LANE>-XXX-topic.md`  | an architectural decision             |
 
 ## Development Commands
 

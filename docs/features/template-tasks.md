@@ -1,10 +1,11 @@
-# <FEAT><NN>-PY-<NN> Task Log: [Feature Name]
+# <FEAT><NN>-<LANE>-<NN> Task Log: [Feature Name]
 
 <!-- Legend for the heading above and the stencils below:
        <FEAT>, <NN>  - placeholders (filled per project / task; task counter is 2-digit, zero-padded)
-       PY            - literal: this project's app-segment vocab token
-     Skills read these stencils to learn the project's vocab.
-     Change `PY` here to change task-ID vocab project-wide. -->
+       <LANE>        - the id of this lane: what it is in its project (`WEB`, `BE`, `APP`), never the starter's name.
+                       It keeps the tasks of one feature apart when several lanes work on it.
+     Skills read these stencils to learn the project's vocab. A project writes its lane's id for `<LANE>`, the
+     same one in `SAID.id-shape:`, `SAID.adr-prefix:` and, where the project has several lanes, `SAID.lanes:`. -->
 
 **CRITICAL: This file is an append-only historical record.**
 
@@ -53,7 +54,7 @@ Report what moved, was added, or was cut before saving.
 
 ---
 
-## <FEAT><NN>-PY-01: [The outcome, in one line]
+## <FEAT><NN>-<LANE>-01: [The outcome, in one line]
 
 **Status:** Todo (YYYY-MM-DD)
 **Covers:** REQ-PROJ01-02-list-shows-the-owner

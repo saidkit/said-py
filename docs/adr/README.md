@@ -2,9 +2,12 @@
 
 Point-in-time records of **why** a non-obvious decision was made. ADRs are history, not live state - read the relevant one when working in that area; **don't preload all of them**, and verify against the actual code (an ADR may have been superseded).
 
-All ADRs here are **STARTER ADRs** (`ADR-PY-S0x`) - cross-cutting decisions **portable across SAID Python projects** (repository anatomy, stack, patterns). This is a starter template, so it ships **no application ADRs**: project- and product-specific decisions live in **feature specs** (`docs/features/<FEAT>-<NN>.md`) or in your own `ADR-PY-00x` records.
+Two kinds live here:
 
-## Quick Reference
+- **STARTER ADRs** (`ADR-PY-S0x`) came with the starter: cross-cutting decisions **portable across SAID Python projects** (repository anatomy, stack, patterns).
+- **The lane's own ADRs** (`ADR-<LANE>-00x`) are the decisions of *this* project. The starter ships none: the first one is yours. `<LANE>` is the id of the lane, the one in `SAID.adr-prefix:`.
+
+## Quick Reference: the STARTER ADRs
 
 | Load this                          | When you need to                              |
 |------------------------------------|-----------------------------------------------|
@@ -18,6 +21,8 @@ All ADRs here are **STARTER ADRs** (`ADR-PY-S0x`) - cross-cutting decisions **po
 
 ## Index
 
+### STARTER ADRs
+
 | ADR        | Topic                        |
 |------------|------------------------------|
 | ADR-PY-S01 | Repository structure         |
@@ -28,15 +33,22 @@ All ADRs here are **STARTER ADRs** (`ADR-PY-S0x`) - cross-cutting decisions **po
 | ADR-PY-S06 | Pure service modules         |
 | ADR-PY-S07 | Release procedure            |
 
+### The lane's own ADRs
+
+| ADR | Topic |
+|-----|-------|
+<!-- One row for each ADR-<LANE>-00x. -->
+
 ## Naming
 
 - **ADR-PY-S0x** = STARTER ADR - cross-cutting, portable across SAID Python projects.
-- **ADR-PY-00x** = Project- / application-specific decisions.
+- **ADR-<LANE>-00x** = the lane's own decision, never named after the starter.
 
 ## Creating a new ADR
 
-1. Propose the next sequential number (separate sequences for STARTER ADRs and application ADRs).
+1. A new ADR is the lane's own: take the next number of `ADR-<LANE>-`. Its numbers are separate from the STARTER ADRs'.
 2. Use `template.md`.
 3. Create an ADR when the decision **affects multiple features or is hard to reverse**. Record the decision and its *why*; link the feature / working notes that drove it.
 4. **Cross-reference** related ADRs in the Related section.
-5. **After landing:** add a row to the Index (and Quick Reference). Don't list an ADR file that doesn't exist (**no dangling pointers**).
+5. **After landing:** add a row to the lane's own table in the Index and update cross-references. Don't list an ADR file that doesn't exist (**no dangling pointers**).
+6. **A STARTER ADR is not edited.** When the lane decides otherwise, write its own ADR and name in it the STARTER ADR it departs from.

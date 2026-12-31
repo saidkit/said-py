@@ -14,7 +14,8 @@
 
 ## Sources
 <!-- At most five: the documents that rule this feature (an ADR, a UX rule file, an upstream spec, a decision ledger, a sibling feature). -->
-- `docs/adr/<ADR-PY-XXX>.md` - [why it rules this feature]
+- `docs/adr/ADR-PY-S0x-topic.md` - [a record of the starter: why it rules this feature]
+- `docs/adr/ADR-<LANE>-00x-topic.md` - [a record of this lane: why it rules this feature]
 
 ## Requirements
 <!-- One line a requirement: the end state seen from outside, present tense, never how it is built, with every surface
