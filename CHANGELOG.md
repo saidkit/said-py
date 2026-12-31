@@ -4,6 +4,17 @@ The releases of this Python SAID starter, newest first. A cloned project records
 in its `## Lane` block (`SAID.starter:`, beside `SAID.version:` for the said plugin); this file says what each release is.
 Versions follow [semver](https://semver.org/).
 
+## said-py@0.6.0 - 2026-12-31
+
+Playbook: `upgrade/said-py-0.6.0.md` (rollout `said-py-0.6.0`). It needs said 1.6.0 or later. A lane whose own records carry the starter's name renames them; said 1.6.0 blocks it until then.
+
+- `CLAUDE.md`: `SAID.adr-prefix: ADR-<LANE>-*`; the lines on where records lie name the two kinds apart.
+- `docs/adr/README.md`, `docs/adr/template.md`: the starter's records (`ADR-PY-S<NN>`) and the lane's own (`ADR-<LANE>-<NNN>`) are told apart.
+- `docs/features/template.md`, `template-tasks.md`: `<LANE>` stands where the starter's name stood.
+- `docs/features/template.md`: a requirement carries the line `Breaks when:`, with what a person sees when it does not hold. Said 1.4.6 and later write it.
+- `docs/qa/feature-qa-checklist.md`: no skill starts the surface Checker.
+- `upgrade/said-py-0.6.0.md` (new): the walk that renames a project's own records, checks C1 to C6.
+
 ## said-py@0.5.0 - 2026-12-29
 
 Playbook: `upgrade/said-py-0.5.0.md` (rollout `said-py-0.5.0`). It needs said 1.3.0 or later.
